@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:userapp/models/person.dart';
 
+// Common
+import '../shared/common.dart';
+
 class PersonAPI {
   // Base URL
-  final String baseUrl = "http://10.2.12.196:5159/api/Users/add/person";
+  final String baseUrl = Common.getBaseUrl() + "/api/Users/add/person";
 
   Future<int> registerPerson(Person personData) async {
     final String url = baseUrl;

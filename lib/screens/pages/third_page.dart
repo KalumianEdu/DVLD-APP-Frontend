@@ -55,6 +55,8 @@ class _ThirdPage extends ConsumerState<ThirdPage> {
                   customRegExp: RegExp(r'[a-zA-Z0-9!@#\$%&*]'),
                   OnChanged: (value) {
                     passCont.text = value;
+                    print(passCont.text);
+
                     clsClientProvider.setPass(passCont.text.trim());
                   },
                   customValidator: (passVal) {

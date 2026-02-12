@@ -39,7 +39,7 @@ class _WelcomingScreenState extends State<WelcomingScreen> {
         child: ElevatedButton(
           onPressed: () {
             // You can navigate to the main part of your app here.
-            print('Get Started button pressed');
+
             Navigator.of(context).pushReplacementNamed("HomeScreen");
           },
           child: Text('Get Started'),

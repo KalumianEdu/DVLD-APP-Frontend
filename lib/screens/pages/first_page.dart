@@ -1,10 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:userapp/components/custom_text_form_field.dart';
 
-import 'package:userapp/components/custom_elevated_button.dart';
-
-import 'package:userapp/models/person.dart';
 import 'package:userapp/providers/person_providers.dart';
 
 class FirstPage extends ConsumerStatefulWidget {
@@ -16,7 +14,9 @@ class FirstPage extends ConsumerStatefulWidget {
 }
 
 class _FirstPage extends ConsumerState<FirstPage>
-    with AutomaticKeepAliveClientMixin<FirstPage> {
+    with
+        AutomaticKeepAliveClientMixin<FirstPage>,
+        SingleTickerProviderStateMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -25,6 +25,12 @@ class _FirstPage extends ConsumerState<FirstPage>
   final secondCont = TextEditingController();
   final thirdCont = TextEditingController();
   final lastCont = TextEditingController();
+
+  late AnimationController _controller;
+  late Animation<double> _firstNameOpacity;
+  late Animation<Offset> _firstNameSlide;
+
+  bool visible = false;
 
   String birthdate = "";
   bool male = true;
@@ -70,6 +76,50 @@ class _FirstPage extends ConsumerState<FirstPage>
   }
 
   @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration.zero, () {
+      setState(() => visible = true);
+    });
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+
+    _firstNameOpacity = Tween(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.4)),
+    );
+
+    _firstNameSlide = Tween(begin: const Offset(0, 0.3), end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _controller, curve: Curves.linearToEaseOut),
+        );
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    firstCont.dispose();
+    secondCont.dispose();
+    thirdCont.dispose();
+    lastCont.dispose();
+    super.dispose();
+  }
+
+  Widget animatedField(
+    Animation<double> opacity,
+    Animation<Offset> slide,
+    Widget child,
+  ) {
+    return FadeTransition(
+      opacity: opacity,
+      child: SlideTransition(position: slide, child: child),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
@@ -77,10 +127,13 @@ class _FirstPage extends ConsumerState<FirstPage>
     //final custompersonProvider = ref.watch(personProvider.notifier).person.firstName;
     final clsPersonProvider = ref.read(personProvider.notifier);
 
+    //
     super.build(context);
     return Form(
       key: widget.formKey,
       child: Container(
+        height: size.height > 400 ? size.height : 400,
+        width: size.width > 300 ? size.width : 300,
         padding: EdgeInsets.all(15),
         decoration: BoxDecoration(
           border: Border.all(width: 2, color: Colors.grey),
@@ -95,47 +148,63 @@ class _FirstPage extends ConsumerState<FirstPage>
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "Enter Your Information:",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 1000),
+                  opacity: visible ? 1.0 : 0.0,
+                  child: Text(
+                    "Enter Your Information:",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 SizedBox(height: 10),
+
                 GridView(
+                  physics: ScrollPhysics(),
                   shrinkWrap: true,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 20,
-                    mainAxisSpacing: 20,
-                    childAspectRatio: 2.4,
+                    crossAxisCount: size.width > 400 ? 2 : 1,
+                    crossAxisSpacing: size.width > 400 ? 20 : 0,
+                    mainAxisSpacing: size.width > 400 ? 20 : 0,
+                    childAspectRatio: size.width > 400 ? 2.4 : 3.5,
                   ),
 
                   children: [
                     // Firs Name
-                    CustomTextFormField(
-                      nameofForm: "First Name",
-                      customCont: firstCont,
-                      customType: TextInputType.name,
-                      customRegExp: RegExp(r'[a-zA-Z]'),
-                      OnChanged: (value) {
-                        firstCont.text = value;
-                        clsPersonProvider.setFirstName(firstCont.text.trim());
-                      },
-                      customValidator: (str) {
-                        if (str!.isEmpty || str == "" || str.length < 3) {
-                          return "Your 'First Name' should not be empty.";
-                        }
-                      },
+                    animatedField(
+                      _firstNameOpacity,
+                      _firstNameSlide,
+                      CustomTextFormField(
+                        nameofForm: "First Name",
+                        customCont: firstCont,
+                        customType: TextInputType.name,
+                        customRegExp: RegExp(r'[a-zA-Z]'),
+                        OnChanged: (value) {
+                          firstCont.text = value;
+                          clsPersonProvider.setFirstName(firstCont.text.trim());
+                        },
+                        customValidator: (str) {
+                          if (str!.isEmpty || str == "" || str.length < 3) {
+                            return "Your 'First Name' should not be empty.";
+                          }
+                        },
+                      ),
                     ),
                     // Second Name
-                    CustomTextFormField(
-                      nameofForm: "Second Name (optional)",
-                      customCont: secondCont,
-                      customType: TextInputType.name,
-                      customRegExp: RegExp(r'[a-zA-Z]'),
-                      OnChanged: (value) {
-                        secondCont.text = value;
-                        clsPersonProvider.setSecondName(secondCont.text.trim());
-                      },
+                    animatedField(
+                      _firstNameOpacity,
+                      _firstNameSlide,
+                      CustomTextFormField(
+                        nameofForm: "Second Name (optional)",
+                        customCont: secondCont,
+                        customType: TextInputType.name,
+                        customRegExp: RegExp(r'[a-zA-Z]'),
+                        OnChanged: (value) {
+                          secondCont.text = value;
+                          clsPersonProvider.setSecondName(
+                            secondCont.text.trim(),
+                          );
+                        },
+                      ),
                     ),
                     // Third Name
                     CustomTextFormField(
@@ -191,12 +260,33 @@ class _FirstPage extends ConsumerState<FirstPage>
                         }
                       },
                       builder: (state) {
-                        return TextButton(
+                        return ElevatedButton(
+                          style: ButtonStyle(
+                            padding: WidgetStateProperty.all(EdgeInsets.all(8)),
+                            shape: WidgetStatePropertyAll(
+                              RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            side: WidgetStateProperty.all(
+                              BorderSide(
+                                width: 1,
+                                color: Theme.of(context).colorScheme.surface,
+                              ),
+                            ),
+                          ),
+
                           onPressed: () {
                             pickBirthDate(context);
                             clsPersonProvider.setDateBirth(birthdate);
                           },
-                          child: Text("Pick Birthdate"),
+                          child: Row(
+                            children: [
+                              Text("Pick Birthdate"),
+                              SizedBox(width: 10),
+                              Icon(Icons.date_range_outlined),
+                            ],
+                          ),
                         );
                       },
                     ),
