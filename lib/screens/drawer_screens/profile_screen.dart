@@ -50,84 +50,87 @@ class ProfileScreen extends ConsumerWidget {
     ];
     return Scaffold(
       appBar: AppBar(title: Text("Profile")),
-      body: Container(
-        padding: EdgeInsets.all(8),
-        child: Column(
-          /*  crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center, */
-          children: [
-            // image
-            Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.onSecondary,
-                  borderRadius: BorderRadius.circular(70),
-                ),
+      body: SafeArea(
+        child: Container(
+          padding: EdgeInsets.all(8),
+          child: Column(
+            /*  crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center, */
+            children: [
+              // image
+              Center(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    borderRadius: BorderRadius.circular(70),
+                  ),
 
-                child: Image.asset(
-                  'assets/agreement.png',
-                  width: 150,
-                  height: 150,
+                  child: Image.asset(
+                    'assets/agreement.png',
+                    width: 150,
+                    height: 150,
+                  ),
                 ),
               ),
-            ),
-            // name
-            Container(
-              child: Text(
-                '${customClientProvider.getName()} ${customClientProvider.getLastName()}',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+              // name
+              Container(
+                child: Text(
+                  '${customClientProvider.getName()} ${customClientProvider.getLastName()}',
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
 
-                  //color: Colors.red,
+                    //color: Colors.red,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
-            ),
 
-            // email
-            Container(
-              child: Text(
-                customClientProvider.getEmail(),
-                style: TextStyle(fontSize: 15),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            SizedBox(height: 25),
-
-            // List of information
-            Flexible(
-              child: Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(width: 2, color: Colors.grey),
+              // email
+              Container(
+                child: Text(
+                  customClientProvider.getEmail(),
+                  style: TextStyle(fontSize: 15),
+                  textAlign: TextAlign.center,
                 ),
-                child: size(context).width < 600
-                    ? ListView(shrinkWrap: true, children: listInfo)
-                    : GridView(
-                        shrinkWrap: true,
-                        primary: false,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 5,
-                          childAspectRatio: 6,
+              ),
+              SizedBox(height: 25),
+
+              // List of information
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(width: 2, color: Colors.grey),
+                  ),
+                  child: size(context).width < 600
+                      ? ListView(shrinkWrap: true, children: listInfo)
+                      : GridView(
+                          shrinkWrap: true,
+                          primary: false,
+                          physics: NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 5,
+                                childAspectRatio: 6,
+                              ),
+                          children: listInfo,
                         ),
-                        children: listInfo,
-                      ),
+                ),
               ),
-            ),
 
-            // Account Created at
-            Container(
-              padding: EdgeInsets.only(top: 20),
-              child: Text(
-                "Created at: ${customClientProvider.getDateCreated()}",
-                textAlign: TextAlign.center,
+              // Account Created at
+              Container(
+                padding: EdgeInsets.only(top: 20),
+                child: Text(
+                  "Created at: ${customClientProvider.getDateCreated()}",
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

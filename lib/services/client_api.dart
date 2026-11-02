@@ -25,7 +25,6 @@ class ClientAPI {
     );
 
     if (response.statusCode == 200) {
-      print("Login Successfuly");
       return jsonDecode(response.body);
     } else {
       print("Failed to login client ${response.statusCode}");
@@ -33,7 +32,6 @@ class ClientAPI {
   }
 
   Future<int> registerClient(Client clientData) async {
-    print("ensure that client password is : ${clientData.pass}");
     final String url = baseUrl + "/api/Users/add/client";
 
     final response = await http.post(
@@ -51,8 +49,6 @@ class ClientAPI {
 
     if (response.statusCode == 200) {
       // Registration successful
-      print("Client registered successfully");
-      print("Response Body: ${response.body}");
       return int.parse(response.body.toString().trim());
     } else {
       // Registration failed

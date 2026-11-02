@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 class CustomElevatedButton extends StatefulWidget {
   VoidCallback customOnPressed;
   String nameofButton;
+  bool isLoading = false;
   CustomElevatedButton({
     super.key,
     required this.customOnPressed,
     required this.nameofButton,
+    this.isLoading = false,
   });
 
   @override
@@ -31,10 +33,12 @@ class _CustomElevatedButton extends State<CustomElevatedButton> {
         ),
       ),
       onPressed: widget.customOnPressed,
-      child: Text(
-        widget.nameofButton,
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      ),
+      child: widget.isLoading
+          ? Center(child: CircularProgressIndicator(color: Colors.blue))
+          : Text(
+              widget.nameofButton,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
     );
   }
 }

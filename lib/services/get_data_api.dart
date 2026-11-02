@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/rendering.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:http/http.dart' as http;
 
 // Common
@@ -7,10 +7,11 @@ import '../shared/common.dart';
 
 class DataApi {
   final String baseUrl = Common.getBaseUrl();
+  var box = Hive.box('cacheBox');
 
   Future<List<dynamic>> getDrivingServices() async {
     final response = await http.get(
-      Uri.parse(baseUrl + "/api/data/get/driving/services"),
+      Uri.parse('$baseUrl/api/data/get/driving/services'),
     );
 
     if (response.statusCode != 200) {
@@ -22,15 +23,23 @@ class DataApi {
 
   // here you should return list of license if avaible by {id}
   Future<List<dynamic>> getListDrivingLicenses(int clientID) async {
+    // if cached data exist -> return cached data
+    if (box.containsKey('drivinglicenses')) {
+      print("Data fetched from cache");
+      return box.get('drivinglicenses');
+    }
+
+    // Otherwise, fethc data from API and cache it
     final response = await http.get(
       Uri.parse("$baseUrl/api/data/get/driving/license/$clientID"),
     );
 
     if (response.statusCode != 200) {
-      print("Status Code: ${response.statusCode}");
       return [];
     }
-    print("Successfully Licenses Fetched");
+    // Save to cache
+    box.put('drivinglicenses', jsonDecode(response.body));
+
     return jsonDecode(response.body);
   }
 
@@ -61,7 +70,6 @@ class DataApi {
     } else {
       print("isLicenseExist fetched successfully.");
       var result = jsonDecode(response.body);
-      print('isLicenseExist result: $result');
 
       if (result == 1)
         return true;
@@ -105,14 +113,22 @@ class DataApi {
 
   // Get All Test Appoitnments By ClientID
   Future<List<dynamic>> getAllTestAppointment(int clientID) async {
+    // if cached data exist -> return cached data
+    if (box.containsKey('testappointments')) {
+      return box.get('testappointments');
+    }
+
+    // otherwise, fetch data from API and cache it
     final response = await http.get(
       Uri.parse("$baseUrl/api/data/get/all/test/appointment/$clientID"),
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      box.put('testappointments', jsonDecode(response.body));
+      return box.get('testappointments');
     } else {
-      return jsonDecode(response.body);
+      box.put('testappointments', jsonDecode(response.body));
+      return box.get('testappointments');
     }
   }
 

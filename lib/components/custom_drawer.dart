@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:userapp/screens/drawer_screens/myapplication_screen.dart';
 import 'package:userapp/screens/drawer_screens/mylicenses_screen.dart';
 import 'package:userapp/screens/drawer_screens/profile_screen.dart';
@@ -8,7 +9,9 @@ import 'package:userapp/screens/drawer_screens/tests.dart';
 import 'package:userapp/services/auth_service.dart';
 
 class CustomDrawer extends StatelessWidget {
-  const CustomDrawer({super.key});
+  CustomDrawer({super.key});
+
+  var box = Hive.box('cacheBox');
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +172,12 @@ class CustomDrawer extends StatelessWidget {
               GestureDetector(
                 onTap: () async {
                   await AuthService.logout();
+
+                  box.deleteAll([
+                    'drivinglicenses',
+                    'testappointments',
+                    'client',
+                  ]);
                   Navigator.of(
                     context,
                   ).pushNamedAndRemoveUntil("LoginScreen", (route) => false);

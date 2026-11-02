@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/adapters.dart';
 
 // components
 import 'package:userapp/components/custom_elevated_button.dart';
 import 'package:userapp/components/custom_fail_alertdialog.dart';
+import 'package:userapp/components/custom_inkwell_snackbar.dart';
 import 'package:userapp/components/custom_text_form_field.dart';
 import 'package:userapp/providers/client_provider.dart';
 import 'package:userapp/services/auth_service.dart';
@@ -26,26 +28,39 @@ class _LoginScreen extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final clientApi = ClientAPI();
   bool visible = false;
+  bool isLoading = false;
+  var box = Hive.box('cacheBox');
 
   // Login Function
   Future<bool> loginClient() async {
-    print("Login Function called");
     // Call the API service to login the client
-
     Map<String, dynamic>? loginResponse = await clientApi.loginClient(
       emailCont.text,
       passCont.text,
     );
 
     if (remeberMe) {
-      AuthService.saveToken(loginResponse!['token']);
-      AuthService.saveClientID(loginResponse['clientID']);
+      if (loginResponse!['token'] != null) {
+        await AuthService.saveToken(loginResponse['token']);
+      } else {
+        // If the token is null, then we can not save it, and we should return false
+      }
+
+      if (loginResponse['clientID'] != null) {
+        await AuthService.saveClientID(loginResponse['clientID']);
+      } else {
+        // If the clientID is null, then we can not save it, and we should return false
+      }
+    }
+
+    if (loginResponse == null) {
+      return false;
     }
 
     if (loginResponse!['clientID'] > 0) {
-      Map<String, dynamic> clientInfo = await clientApi.getClient(
-        loginResponse['clientID'],
-      );
+      // if login is successful, then cache it,
+      box.put('client', await clientApi.getClient(loginResponse['clientID']));
+      var clientInfo = box.get('client');
       final customClientProvider = clientProvider.notifier;
       ref
           .read(customClientProvider)
@@ -273,25 +288,38 @@ class _LoginScreen extends ConsumerState<LoginScreen> {
                             ? CustomElevatedButton(
                                 customOnPressed: () async {
                                   if (_formKey.currentState!.validate()) {
-                                    if (await loginClient()) {
-                                      Navigator.of(
-                                        context,
-                                      ).pushReplacementNamed("HomeScreen");
-                                    } else {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return CustomFailAlertdialog(
-                                            title: "Wrong",
-                                            content:
-                                                "Your email/passowrd is wrong ",
-                                          );
-                                        },
-                                      );
-                                    }
+                                    setState(() {
+                                      isLoading = true;
+                                    });
+
+                                    bool success = await loginClient();
+
+                                    Future.delayed(Duration(seconds: 1), () {
+                                      setState(() {
+                                        isLoading = false;
+                                      });
+
+                                      if (success) {
+                                        Navigator.of(
+                                          context,
+                                        ).pushReplacementNamed("HomeScreen");
+                                      } else {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return CustomFailAlertdialog(
+                                              title: "Wrong",
+                                              content:
+                                                  "Your email/passowrd is wrong ",
+                                            );
+                                          },
+                                        );
+                                      }
+                                    });
                                   }
                                 },
                                 nameofButton: "Login",
+                                isLoading: isLoading,
                               )
                             : Expanded(
                                 child: CustomElevatedButton(
@@ -349,22 +377,31 @@ class _LoginScreen extends ConsumerState<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
 
                         children: [
-                          Image.asset(
-                            'assets/google.png',
-                            width: 50,
-                            height: 50,
+                          CustomInkwellSnackbar(
+                            widget: Image.asset(
+                              'assets/google.png',
+                              width: 50,
+                              height: 50,
+                            ),
+                            message: "Google login is not available yet.",
                           ),
                           SizedBox(width: 10),
-                          Image.asset(
-                            'assets/apple-black-logo.png',
-                            width: 50,
-                            height: 50,
+                          CustomInkwellSnackbar(
+                            widget: Image.asset(
+                              'assets/apple-black-logo.png',
+                              width: 50,
+                              height: 50,
+                            ),
+                            message: "Apple login is not available yet.",
                           ),
                           SizedBox(width: 10),
-                          Image.asset(
-                            'assets/facebook (1).png',
-                            width: 50,
-                            height: 50,
+                          CustomInkwellSnackbar(
+                            widget: Image.asset(
+                              'assets/facebook (1).png',
+                              width: 50,
+                              height: 50,
+                            ),
+                            message: "Facebook login is not available yet.",
                           ),
                         ],
                       ),

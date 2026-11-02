@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:userapp/providers/client_provider.dart';
+//import 'package:hive/hive.dart';
 
 // Screens
 import 'package:userapp/screens/login_screen.dart';
@@ -8,6 +10,8 @@ import 'package:userapp/screens/reset_password_screen.dart';
 import 'package:userapp/screens/signup_screen.dart';
 import 'package:userapp/screens/tutorial-pages/welcoming_screen.dart';
 import 'package:userapp/screens/home_screen.dart';
+
+// Services
 import 'package:userapp/services/auth_service.dart';
 import 'package:userapp/services/client_api.dart';
 
@@ -18,6 +22,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final loggedIn = await AuthService.isLoggedIn();
   final clientID = await AuthService.getClientID();
+  await Hive.initFlutter();
+  await Hive.openBox('cacheBox');
 
   final containerProvider = ProviderContainer();
 

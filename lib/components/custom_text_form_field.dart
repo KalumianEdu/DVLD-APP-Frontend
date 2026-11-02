@@ -65,7 +65,7 @@ class CustomTextFormField extends StatelessWidget {
           ),
         ),
       ),
-
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
       onChanged: OnChanged,
       validator: customValidator,
     );
